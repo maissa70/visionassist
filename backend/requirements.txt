@@ -6,8 +6,9 @@ geoalchemy2
 psycopg2-binary
 pydantic-settings
 python-jose[cryptography]
-passlib[bcrypt]
+bcrypt
 python-multipart
 paho-mqtt
 pytest
 httpx
+email-validator
