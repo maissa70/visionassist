@@ -4,6 +4,9 @@ import { getErrorMessage } from "../api/client";
 
 export default function useDevices(onUnauthorized) {
   const [devices, setDevices] = useState([]);
+  // Choix explicite de l'utilisateur : seul ce choix relance le chargement.
+  const [requestedId, setRequestedId] = useState("");
+  // Lunettes réellement affichées (choix de l'utilisateur, ou les premières de la liste).
   const [selectedId, setSelectedId] = useState("");
   const [hours, setHours] = useState(24);
   const [details, setDetails] = useState(null);
@@ -14,6 +17,10 @@ export default function useDevices(onUnauthorized) {
   const [revision, setRevision] = useState(0);
   const [now, setNow] = useState(Date.now());
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
+  const selectDevice = useCallback((id) => {
+    setRequestedId(id);
+    setSelectedId(id);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -22,7 +29,7 @@ export default function useDevices(onUnauthorized) {
       setRefreshing(true);
       try {
         const list = await listDevices(controller.signal);
-        const id = list.find((item) => String(item.id) === selectedId)?.id ?? list[0]?.id;
+        const id = list.find((item) => String(item.id) === requestedId)?.id ?? list[0]?.id;
         const next = id ? await getDeviceDetails(id, hours, controller.signal) : null;
         if (controller.signal.aborted) return;
         setDevices(list);
@@ -49,7 +56,7 @@ export default function useDevices(onUnauthorized) {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [selectedId, hours, revision, onUnauthorized]);
+  }, [requestedId, hours, revision, onUnauthorized]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 15000);
@@ -59,7 +66,7 @@ export default function useDevices(onUnauthorized) {
   const device = devices.find((item) => String(item.id) === selectedId) ?? null;
   const ready = details?.id === device?.id && details?.hours === hours;
   return {
-    devices, device, selectedId, setSelectedId, hours, setHours,
+    devices, device, selectedId, setSelectedId: selectDevice, hours, setHours,
     positions: ready ? details.positions : [], events: ready ? details.events : [],
     zone: ready ? details.zone : null, detailsReady: Boolean(ready),
     loading, refreshing, error, updatedAt, now, refresh,

@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Check, LoaderCircle, LogOut, Save, ShieldCheck, UserRound } from "lucide-react";
+import { Check, KeyRound, LoaderCircle, LogOut, Save, ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { getErrorMessage } from "../../api/client";
+import { initials } from "../shell/AppShell";
 
 export default function AccountSettings() {
   const { user, updateAccount, logout } = useAuth();
@@ -12,6 +13,7 @@ export default function AccountSettings() {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase();
+  const roleLabel = user.role === "admin" ? "Administrateur" : "Proche / aidant";
 
   async function submit(event) {
     event.preventDefault();
@@ -34,24 +36,49 @@ export default function AccountSettings() {
     }
   }
 
-  return <div className="va-settings-grid va-account-settings">
-    <section className="va-card">
-      <div className="va-card-heading"><h2><UserRound size={20} /> Informations personnelles</h2></div>
-      <p className="va-section-description">Gérez votre nom et l’adresse email utilisée pour vous connecter.</p>
-      <form className="va-form" onSubmit={submit} aria-busy={busy}>
-        <label>Nom complet<input name="full_name" autoComplete="name" value={fullName} onChange={(e) => { setFullName(e.target.value); setSaved(false); }} required minLength={2} maxLength={100} disabled={busy} /></label>
-        <label>Adresse email<input name="email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setSaved(false); }} required disabled={busy} /></label>
-        {emailChanged && <label>Mot de passe actuel<input name="current_password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required maxLength={72} disabled={busy} /><span>Confirmez votre mot de passe pour changer d’adresse email.</span></label>}
-        {error && <p className="va-feedback error" role="alert">{error}</p>}
-        {saved && <p className="va-feedback success" role="status"><Check size={17} /> Votre compte a été mis à jour.</p>}
-        <div className="va-form-actions"><button className="va-button" disabled={busy}>{busy ? <LoaderCircle size={17} className="va-spin" /> : <Save size={17} />}{busy ? "Enregistrement…" : "Enregistrer les modifications"}</button></div>
-      </form>
-    </section>
-    <section className="va-card">
-      <div className="va-card-heading"><h2><ShieldCheck size={20} /> Votre accès</h2></div>
-      <dl className="va-definition-list"><div><dt>Type de compte</dt><dd>{user.role === "admin" ? "Administrateur" : "Proche / aidant"}</dd></div><div><dt>Adresse de connexion</dt><dd>{user.email}</dd></div></dl>
-      <p className="va-section-description">Pour utiliser un autre compte ou terminer votre session sur cet appareil, déconnectez-vous.</p>
-      <button className="va-button secondary" onClick={logout}><LogOut size={17} /> Se déconnecter</button>
-    </section>
-  </div>;
+  return (
+    <div className="va-account-settings">
+      <section className="va-panel va-identity-card">
+        <span className="va-identity-avatar" aria-hidden="true">{initials(user.full_name)}</span>
+        <div>
+          <h2>{user.full_name}</h2>
+          <p className="va-mono">{user.email}</p>
+        </div>
+        <span className="va-pill info"><i />{roleLabel}</span>
+      </section>
+
+      <section className="va-panel">
+        <div className="va-panel-head"><div><h2><UserRound size={19} aria-hidden="true" /> Informations personnelles</h2><p>Votre nom et l’adresse email utilisée pour vous connecter.</p></div></div>
+        <form className="va-form" onSubmit={submit} aria-busy={busy}>
+          <label>Nom complet<input name="full_name" autoComplete="name" value={fullName} onChange={(e) => { setFullName(e.target.value); setSaved(false); }} required minLength={2} maxLength={100} disabled={busy} /></label>
+          <label>Adresse email<input name="email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setSaved(false); }} required disabled={busy} /></label>
+          {emailChanged && (
+            <label>Mot de passe actuel
+              <input name="current_password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required maxLength={72} disabled={busy} />
+              <span>Confirmez votre mot de passe pour changer d’adresse email.</span>
+            </label>
+          )}
+          {error && <p className="va-feedback error" role="alert">{error}</p>}
+          {saved && <p className="va-feedback success" role="status"><Check size={17} aria-hidden="true" /> Votre compte a été mis à jour.</p>}
+          <div className="va-form-actions">
+            <button className="va-button" disabled={busy}>
+              {busy ? <LoaderCircle size={17} className="va-spin" aria-hidden="true" /> : <Save size={17} aria-hidden="true" />}
+              {busy ? "Enregistrement…" : "Enregistrer les modifications"}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="va-panel">
+        <div className="va-panel-head"><div><h2><ShieldCheck size={19} aria-hidden="true" /> Votre accès</h2></div></div>
+        <dl className="va-definition-list">
+          <div><dt>Type de compte</dt><dd>{roleLabel}</dd></div>
+          <div><dt>Adresse de connexion</dt><dd>{user.email}</dd></div>
+        </dl>
+        <p className="va-note va-account-note"><KeyRound size={16} aria-hidden="true" /> Le changement de mot de passe n’est pas encore disponible depuis l’application.</p>
+        <p className="va-section-description va-account-note">Pour utiliser un autre compte ou terminer votre session sur cet appareil, déconnectez-vous.</p>
+        <button className="va-button secondary" onClick={logout}><LogOut size={17} aria-hidden="true" /> Se déconnecter</button>
+      </section>
+    </div>
+  );
 }

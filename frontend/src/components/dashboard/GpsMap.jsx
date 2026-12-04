@@ -7,7 +7,7 @@ import "leaflet/dist/leaflet.css";
 
 const personIcon = divIcon({
   className: "va-person-marker",
-  html: '<span><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 22v-3a7 7 0 0 1 14 0v3"/></svg></span>',
+  html: '<i class="va-marker-pulse"></i><i class="va-marker-pulse late"></i><span><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 22v-3a7 7 0 0 1 14 0v3"/></svg></span>',
   iconSize: [48, 48], iconAnchor: [24, 24], popupAnchor: [0, -28],
 });
 
@@ -40,10 +40,10 @@ export default function GpsMap({ device, positions, zone, showHistory, stale }) 
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         eventHandlers={{ tileerror: () => setTileError(true) }} />
       <MapController position={position} deviceId={device?.id} recenter={recenter} />
-      {showHistory && positions.length > 1 && <Polyline positions={positions.map((p) => [p.latitude, p.longitude])} pathOptions={{ color: "#168e9a", weight: 4, opacity: 0.75, dashArray: "6 8" }} />}
-      {zone && <Circle center={[zone.latitude, zone.longitude]} radius={zone.radius_m} pathOptions={{ color: "#2787bf", fillOpacity: 0.08, weight: 2, dashArray: "5 6" }}><Popup>{zone.name} · rayon {zone.radius_m} m</Popup></Circle>}
+      {showHistory && positions.length > 1 && <Polyline positions={positions.map((p) => [p.latitude, p.longitude])} pathOptions={{ color: "#2fe3f0", weight: 4, opacity: 0.85, dashArray: "2 10", lineCap: "round" }} />}
+      {zone && <Circle center={[zone.latitude, zone.longitude]} radius={zone.radius_m} pathOptions={{ color: "#9d84ff", fillColor: "#9d84ff", fillOpacity: 0.08, weight: 2, dashArray: "6 8" }}><Popup>{zone.name} · rayon {zone.radius_m} m</Popup></Circle>}
       {position && <>
-        {position.accuracy_m && <Circle center={[position.latitude, position.longitude]} radius={position.accuracy_m} pathOptions={{ color: "#168e9a", weight: 1, fillOpacity: 0.12 }} />}
+        {position.accuracy_m && <Circle center={[position.latitude, position.longitude]} radius={position.accuracy_m} pathOptions={{ color: "#3d7bff", weight: 1, fillOpacity: 0.14 }} />}
         <Marker position={[position.latitude, position.longitude]} icon={personIcon}>
           <Popup><strong>{device?.wearer_name}</strong><br />Dernière position reçue<br />{dateLabel(position.recorded_at)}</Popup>
         </Marker>

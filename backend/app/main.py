@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError, TimeoutError as DatabaseTimeoutError
 
-from app.routers import auth, devices
+from app.routers import admin, auth, devices
 
 app = FastAPI(title="VisionAssist API")
 
@@ -17,6 +17,7 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(devices.router)
+app.include_router(admin.router)
 
 
 @app.exception_handler(OperationalError)
