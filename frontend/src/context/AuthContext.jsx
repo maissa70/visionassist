@@ -1,5 +1,5 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
-import { loginRequest, meRequest } from "../api/auth";
+import { loginRequest, meRequest, updateMeRequest } from "../api/auth";
 import { TOKEN_KEY } from "../api/client";
 
 export const AuthContext = createContext(null);
@@ -28,9 +28,15 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const updateAccount = useCallback(async (payload) => {
+    const updated = await updateMeRequest(payload);
+    setUser(updated);
+    return updated;
+  }, []);
+
   const value = useMemo(
-    () => ({ user, loading, login, logout }),
-    [user, loading, login, logout]
+    () => ({ user, loading, login, logout, updateAccount }),
+    [user, loading, login, logout, updateAccount]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -26,7 +26,8 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.7;
 }
 
 h1,

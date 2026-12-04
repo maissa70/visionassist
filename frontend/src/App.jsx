@@ -15,6 +15,7 @@ export default function App() {
       {/* Pages accessibles uniquement une fois connecté */}
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<Dashboard />} />
+        <Route path="/app/:section" element={<Dashboard />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,7 +4,8 @@ import axios from "axios";
 export const TOKEN_KEY = "va_token";
 
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:8000",
+  baseURL: import.meta.env?.VITE_API_URL ?? "http://localhost:8000",
+  timeout: 15000,
 });
 
 client.interceptors.request.use((config) => {
@@ -23,6 +24,10 @@ export function getErrorMessage(error) {
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail)) {
     return detail.map((d) => d.msg).join(" ; ");
+  }
+
+  if (["ECONNABORTED", "ETIMEDOUT"].includes(error?.code)) {
+    return "Le serveur met trop de temps à répondre. Vérifiez que le backend et la base de données sont démarrés, puis réessayez.";
   }
 
   if (error?.code === "ERR_NETWORK") {

@@ -11,6 +11,8 @@ export default function Register() {
   const [form, setForm] = useState({ full_name: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [accountCreated, setAccountCreated] = useState(false);
+  const [connecting, setConnecting] = useState(false);
 
   if (user) return <Navigate to="/app" replace />;
 
@@ -20,16 +22,26 @@ export default function Register() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (submitting) return;
     setError("");
     setSubmitting(true);
+    let created = accountCreated;
     try {
-      await registerRequest(form);
+      if (!created) {
+        await registerRequest(form);
+        created = true;
+        setAccountCreated(true);
+      }
+      setConnecting(true);
       await login(form.email, form.password); // connexion directe après inscription
       navigate("/app");
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(created
+        ? `Votre compte a été créé, mais la connexion a échoué. ${getErrorMessage(err)}`
+        : getErrorMessage(err));
     } finally {
       setSubmitting(false);
+      setConnecting(false);
     }
   }
 
@@ -38,11 +50,12 @@ export default function Register() {
       title="Créer un compte"
       subtitle="Pour suivre et gérer la lunette d'un proche malvoyant."
     >
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} aria-busy={submitting}>
         <label>
           Nom complet
           <input
             autoComplete="name"
+            disabled={submitting || accountCreated}
             value={form.full_name}
             onChange={update("full_name")}
             minLength={2}
@@ -54,6 +67,7 @@ export default function Register() {
           <input
             type="email"
             autoComplete="email"
+            disabled={submitting || accountCreated}
             value={form.email}
             onChange={update("email")}
             required
@@ -64,6 +78,7 @@ export default function Register() {
           <input
             type="password"
             autoComplete="new-password"
+            disabled={submitting || accountCreated}
             value={form.password}
             onChange={update("password")}
             minLength={8}
@@ -71,9 +86,9 @@ export default function Register() {
             required
           />
         </label>
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? "Création..." : "Créer mon compte"}
+          {submitting ? connecting ? "Connexion..." : "Création..." : accountCreated ? "Réessayer la connexion" : "Créer mon compte"}
         </button>
       </form>
       <p className="switch">

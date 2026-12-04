@@ -1,8 +1,10 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError, TimeoutError as DatabaseTimeoutError
 
-from app.routers import auth
+from app.routers import auth, devices
 
 app = FastAPI(title="VisionAssist API")
 
@@ -14,6 +16,16 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(devices.router)
+
+
+@app.exception_handler(OperationalError)
+@app.exception_handler(DatabaseTimeoutError)
+async def database_unavailable(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "La base de données est indisponible. Vérifiez que PostgreSQL est démarré, puis réessayez."},
+    )
 
 
 @app.get("/health")

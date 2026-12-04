@@ -1,0 +1,61 @@
+import { useEffect, useRef, useState } from "react";
+import { Circle, MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
+import { divIcon } from "leaflet";
+import { Crosshair, MapPin, UserRound } from "lucide-react";
+import { dateLabel } from "./format";
+import "leaflet/dist/leaflet.css";
+
+const personIcon = divIcon({
+  className: "va-person-marker",
+  html: '<span><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 22v-3a7 7 0 0 1 14 0v3"/></svg></span>',
+  iconSize: [48, 48], iconAnchor: [24, 24], popupAnchor: [0, -28],
+});
+
+function MapController({ position, deviceId, recenter }) {
+  const map = useMap();
+  const lastDevice = useRef(null);
+  const lastRecenter = useRef(recenter);
+  useEffect(() => {
+    if (position && (lastDevice.current !== deviceId || lastRecenter.current !== recenter)) {
+      map.setView([position.latitude, position.longitude], 16);
+      lastDevice.current = deviceId;
+    }
+    lastRecenter.current = recenter;
+  }, [position, deviceId, recenter, map]);
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
+export default function GpsMap({ device, positions, zone, showHistory, stale }) {
+  const [recenter, setRecenter] = useState(0);
+  const [tileError, setTileError] = useState(false);
+  const position = positions.at(-1);
+  return <div className="va-map-wrap">
+    <MapContainer center={[34, 9]} zoom={6} scrollWheelZoom={false} className="va-map" aria-label="Carte de suivi GPS">
+      <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        eventHandlers={{ tileerror: () => setTileError(true) }} />
+      <MapController position={position} deviceId={device?.id} recenter={recenter} />
+      {showHistory && positions.length > 1 && <Polyline positions={positions.map((p) => [p.latitude, p.longitude])} pathOptions={{ color: "#168e9a", weight: 4, opacity: 0.75, dashArray: "6 8" }} />}
+      {zone && <Circle center={[zone.latitude, zone.longitude]} radius={zone.radius_m} pathOptions={{ color: "#2787bf", fillOpacity: 0.08, weight: 2, dashArray: "5 6" }}><Popup>{zone.name} · rayon {zone.radius_m} m</Popup></Circle>}
+      {position && <>
+        {position.accuracy_m && <Circle center={[position.latitude, position.longitude]} radius={position.accuracy_m} pathOptions={{ color: "#168e9a", weight: 1, fillOpacity: 0.12 }} />}
+        <Marker position={[position.latitude, position.longitude]} icon={personIcon}>
+          <Popup><strong>{device?.wearer_name}</strong><br />Dernière position reçue<br />{dateLabel(position.recorded_at)}</Popup>
+        </Marker>
+      </>}
+    </MapContainer>
+    {!position && <div className="va-map-empty"><span className="va-empty-icon"><MapPin size={26} /></span>
+      <strong>{device ? "En attente d’une position GPS" : "Chaque trajet commence par un lien"}</strong>
+      <p>{device ? "La position de votre proche apparaîtra dès la première transmission des lunettes." : "Associez les lunettes de votre proche pour retrouver sa dernière position ici."}</p>
+      <span className="va-pill neutral">Vue générale · aucune position reçue</span>
+    </div>}
+    {position && <div className="va-map-person"><span><UserRound size={18} /></span><div><strong>{device?.wearer_name}</strong><small>{stale ? "Dernière position connue · ancienne" : "Dernière position reçue"}</small></div></div>}
+    <button type="button" className="va-map-recenter" disabled={!position} onClick={() => setRecenter((value) => value + 1)} title="Recentrer sur la dernière position"><Crosshair size={18} /> Recentrer</button>
+    {tileError && <p className="va-map-error" role="status">Fond de carte indisponible. Vérifiez votre connexion Internet. Les coordonnées restent consultables ci-dessous.</p>}
+  </div>;
+}

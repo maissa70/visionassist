@@ -20,7 +20,7 @@
 
 .card {
   width: 100%;
-  max-width: 420px;
+  max-width: 460px;
   padding: 28px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -29,12 +29,13 @@
 }
 
 .card h1 {
-  font-size: 1.5rem;
+  font-size: 1.875rem;
 }
 
 .card .sub {
   margin-top: 0;
-  color: var(--muted);
+  color: #334155;
+  font-size: 17px;
 }
 
 .card form {
@@ -48,13 +49,14 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
 .card input {
   padding: 10px 12px;
-  font-size: 1rem;
+  font: inherit;
+  color: #172f43;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
 }
@@ -65,9 +67,9 @@
 
 .card .switch {
   margin: 18px 0 0;
-  font-size: 0.92rem;
+  font-size: 1rem;
   text-align: center;
-  color: var(--muted);
+  color: #334155;
 }
 
 .error {
