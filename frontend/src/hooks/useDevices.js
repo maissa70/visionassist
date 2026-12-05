@@ -17,6 +17,16 @@ export default function useDevices(onUnauthorized) {
   const [revision, setRevision] = useState(0);
   const [now, setNow] = useState(Date.now());
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
+  // Position reçue en temps réel (WebSocket) : ajoutée sans attendre la prochaine actualisation.
+  const pushPosition = useCallback((deviceId, position) => {
+    setDetails((current) => {
+      if (!current || current.id !== deviceId || current.positions.some((p) => p.id === position.id)) return current;
+      const positions = [...current.positions, position]
+        .sort((a, b) => new Date(a.recorded_at) - new Date(b.recorded_at));
+      return { ...current, positions };
+    });
+    setNow(Date.now());
+  }, []);
   const selectDevice = useCallback((id) => {
     setRequestedId(id);
     setSelectedId(id);
@@ -69,6 +79,6 @@ export default function useDevices(onUnauthorized) {
     devices, device, selectedId, setSelectedId: selectDevice, hours, setHours,
     positions: ready ? details.positions : [], events: ready ? details.events : [],
     zone: ready ? details.zone : null, detailsReady: Boolean(ready),
-    loading, refreshing, error, updatedAt, now, refresh,
+    loading, refreshing, error, updatedAt, now, refresh, pushPosition,
   };
 }

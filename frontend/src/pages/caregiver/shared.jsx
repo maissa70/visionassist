@@ -143,7 +143,7 @@ export function MapPanel({ ctx, history, setHistory, tall = false }) {
           <h2><MapPin size={19} aria-hidden="true" /> Localisation de {device?.wearer_name || "votre proche"}</h2>
           <p>{position ? `Dernière réception : ${dateLabel(position.recorded_at)}` : "Sa dernière position, à portée de regard."}</p>
         </div>
-        <Pill state={ctx.gps} />
+        <span className="cg-map-pills"><LiveBadge status={ctx.live} /><Pill state={ctx.gps} /></span>
       </div>
       <Suspense fallback={<div className="va-map-loading"><LoaderCircle className="va-spin" /> Chargement de la carte…</div>}>
         <GpsMap key={device?.id ?? "unpaired"} device={device} positions={positions} zone={zone} showHistory={history} stale={stale || Boolean(error)} />
@@ -164,4 +164,15 @@ export function MapPanel({ ctx, history, setHistory, tall = false }) {
 
 export function BatteryIcon({ level }) {
   return level != null && level <= 20 ? <BatteryLow size={18} /> : <Battery size={18} />;
+}
+
+/** Indique si la carte reçoit les positions en temps réel (WebSocket) ou par actualisation. */
+export function LiveBadge({ status }) {
+  if (!status || status === "off") return null;
+  const labels = { live: "En direct", connecting: "Connexion…", offline: "Actualisation 15 s" };
+  return (
+    <span className={`cg-live-badge ${status}`} role="status" title={status === "live" ? "Chaque nouvelle position s'affiche instantanément." : "Le temps réel est indisponible : la carte s'actualise toutes les 15 secondes."}>
+      <i aria-hidden="true" />{labels[status]}
+    </span>
+  );
 }

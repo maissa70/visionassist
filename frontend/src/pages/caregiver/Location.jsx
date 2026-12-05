@@ -68,6 +68,7 @@ export default function Location() {
             </div>
             <dl className="cg-position-facts">
               <div><dt>Coordonnées</dt><dd className="va-mono">{position.latitude.toFixed(6)}<br />{position.longitude.toFixed(6)}</dd></div>
+              <div><dt>Source</dt><dd>{position.source === "phone" ? "GPS du téléphone du porteur" : "Module GPS des lunettes"}</dd></div>
               <div><dt>Précision</dt><dd>{position.accuracy_m ? `± ${Math.round(position.accuracy_m)} m` : "Non communiquée"}</dd></div>
               <div><dt>Dernière mise à jour</dt><dd>{ageLabel(position.recorded_at, now)}<small>{dateLabel(position.recorded_at)}</small></dd></div>
               <div><dt>Adresse approximative</dt><dd className="cg-muted">Non disponible : la recherche d’adresse n’est pas encore intégrée.</dd></div>

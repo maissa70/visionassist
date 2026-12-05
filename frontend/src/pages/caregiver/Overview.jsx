@@ -8,7 +8,7 @@ import {
 import { PageHeading } from "../../components/shell/AppShell";
 import { Empty, Pill } from "../../components/ui";
 import { dateLabel } from "../../components/dashboard/format";
-import { CurrentAlerts, EventTimeline, LazyGpsMap } from "./shared";
+import { CurrentAlerts, EventTimeline, LazyGpsMap, LiveBadge } from "./shared";
 
 /** Batterie « liquide » : la hauteur suit le dernier niveau reçu, vide si inconnu. */
 function LiquidBattery({ level, tone }) {
@@ -108,7 +108,7 @@ export default function Overview() {
             <LiquidBattery level={device?.battery_level} tone={battery.tone} />
           </div>
           <ul className="cg-status-list">
-            <li className={gps.tone}><Radar size={15} aria-hidden="true" /><span>GPS</span><strong>{gps.label}</strong></li>
+            <li className={gps.tone}><Radar size={15} aria-hidden="true" /><span>{position?.source === "phone" ? "GPS · téléphone" : "GPS"}</span><strong>{gps.label}</strong></li>
             <li className={battery.tone}><Activity size={15} aria-hidden="true" /><span>Batterie</span><strong>{battery.label}</strong></li>
             <li className={sync.tone}><Clock3 size={15} aria-hidden="true" /><span>Synchro</span><strong>{device?.last_seen ? dateLabel(device.last_seen) : sync.label}</strong></li>
           </ul>
@@ -117,6 +117,7 @@ export default function Overview() {
 
       {view === "map" && (
         <div className="cg-map-bar">
+          <LiveBadge status={ctx.live} />
           <span className="va-mono"><MapPin size={14} aria-hidden="true" />{position ? `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}` : "Aucune position reçue"}</span>
           <button className="va-text-button" disabled={!positions.length} aria-pressed={history} onClick={() => setHistory(!history)}>
             <History size={15} aria-hidden="true" />{history ? "Masquer le trajet" : "Afficher le trajet"}

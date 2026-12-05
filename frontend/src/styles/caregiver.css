@@ -817,3 +817,38 @@ a.cg-dock-item:hover > span, button.cg-dock-item:hover:not(:disabled) > span { t
 }
 .cg-dock-item.disabled { grid-column: span 2; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
 .cg-dock-item.disabled > span { grid-row: span 2; margin: 0; }
+
+/* ---------- Temps réel ---------- */
+.cg-map-pills { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.cg-live-badge {
+  --tone: var(--neutral);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px 4px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: color-mix(in srgb, var(--tone) 75%, var(--text));
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.cg-live-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+.cg-live-badge.live { --tone: var(--success); }
+.cg-live-badge.live i { animation: va-pulse-dot 1.6s ease-in-out infinite; box-shadow: 0 0 10px var(--tone); }
+.cg-live-badge.connecting { --tone: var(--cyan); }
+.cg-live-badge.connecting i { animation: va-twinkle 1s ease-in-out infinite; }
+
+/* ---------- Téléphone du porteur ---------- */
+.cg-phone { display: grid; gap: var(--s-4); }
+.cg-phone-state { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
+.cg-phone-state strong { display: block; }
+.cg-phone-state small { color: var(--text-3); font-size: 0.82rem; }
+.cg-phone-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 14px; background: var(--neutral); color: #fff; }
+.cg-phone-icon.on { background: var(--grad-brand); box-shadow: 0 10px 20px -10px rgba(4, 120, 87, 0.8); }
+.cg-phone-secret { display: grid; gap: 12px; animation: va-rise var(--t-slow) var(--ease-out); }
+.cg-secret { display: grid; gap: 6px; }
+.cg-secret > span { color: var(--text-3); font-size: 0.78rem; font-weight: 700; }
+.cg-secret > div { display: flex; align-items: center; gap: 8px; }
+.cg-secret code { flex: 1; min-width: 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-input); border: 1px solid var(--line-strong); color: var(--text); font-family: var(--font-mono); font-size: 0.8rem; overflow-wrap: anywhere; }

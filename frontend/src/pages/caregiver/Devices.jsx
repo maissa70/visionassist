@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { Bluetooth, Camera, Clock3, Cpu, Link2, MapPin, Radar, Radio, Settings2, ShieldCheck, UserRound, Wifi } from "lucide-react";
+import { Bluetooth, Camera, Clock3, Cpu, Link2, MapPin, Radar, Radio, Settings2, ShieldCheck, Smartphone, UserRound, Wifi } from "lucide-react";
 import { PageHeading } from "../../components/shell/AppShell";
 import { Panel, Pill, Ring } from "../../components/ui";
 import GlassesViewer from "../../components/three/GlassesViewer";
 import PartInspector from "../../components/three/PartInspector";
 import DeviceForm from "../../components/dashboard/DeviceForm";
 import SafetyZoneForm from "../../components/dashboard/SafetyZoneForm";
+import PhoneTokenPanel from "../../components/dashboard/PhoneTokenPanel";
 import { dateLabel } from "../../components/dashboard/format";
 import { BatteryIcon, partStatusFor } from "./shared";
 
@@ -92,6 +93,10 @@ export default function Devices() {
             <div><h3>{device.wearer_name}</h3><p>Accompagné(e) grâce à {device.name}</p></div>
           </div>
           <DeviceForm key={device.id} device={device} onSaved={ctx.refresh} />
+        </Panel>
+
+        <Panel title="Téléphone du porteur (GPS)" icon={Smartphone} id="va-device-phone">
+          <PhoneTokenPanel device={device} positions={ctx.positions} onChanged={ctx.refresh} />
         </Panel>
 
         <Panel title="Zone de sécurité" icon={ShieldCheck} id="va-device-zone">

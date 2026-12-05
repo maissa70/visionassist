@@ -5,6 +5,8 @@ export const claimDevice = (payload) => client.post("/devices/claim", payload).t
 export const updateDevice = (id, payload) => client.patch(`/devices/${id}`, payload).then(({ data }) => data);
 export const saveSafetyZone = (id, payload) => client.put(`/devices/${id}/safety-zone`, payload).then(({ data }) => data);
 export const deleteSafetyZone = (id) => client.delete(`/devices/${id}/safety-zone`);
+export const issuePhoneToken = (id) => client.post(`/devices/${id}/phone-token`).then(({ data }) => data);
+export const revokePhoneToken = (id) => client.delete(`/devices/${id}/phone-token`);
 
 export async function getDeviceDetails(id, hours, signal) {
   const config = { signal, timeout: 10000 };
