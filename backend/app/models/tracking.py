@@ -15,6 +15,8 @@ class DevicePosition(Base):
     latitude: Mapped[float] = mapped_column(Float)
     longitude: Mapped[float] = mapped_column(Float)
     accuracy_m: Mapped[float | None] = mapped_column(Float, default=None)
+    # Origine de la position : "glasses" (module des lunettes) ou "phone" (téléphone du porteur).
+    source: Mapped[str] = mapped_column(String(20), default="glasses", server_default="glasses")
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

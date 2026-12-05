@@ -28,6 +28,7 @@ class DeviceOut(BaseModel):
     battery_level: int | None
     last_seen: datetime | None
     claimed_at: datetime | None
+    phone_token_issued_at: datetime | None = None
 
 
 class PositionOut(BaseModel):
@@ -38,6 +39,7 @@ class PositionOut(BaseModel):
     longitude: float
     accuracy_m: float | None
     recorded_at: datetime
+    source: str = "glasses"
 
 
 class EventOut(BaseModel):
@@ -79,3 +81,19 @@ class DeviceTelemetry(BaseModel):
         if self.accuracy_m is not None and self.latitude is None:
             raise ValueError("La précision nécessite une position GPS")
         return self
+
+
+class PhonePositionIn(BaseModel):
+    """Position envoyée par le téléphone du porteur (POST /positions)."""
+    model_config = ConfigDict(extra="forbid")
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    accuracy_m: float | None = Field(default=None, gt=0, le=100000)
+    # Heure de la mesure sur le téléphone ; à défaut, heure de réception.
+    timestamp: datetime | None = None
+
+
+class PhoneTokenOut(BaseModel):
+    token: str
+    issued_at: datetime
+    endpoint: str = "/positions"
