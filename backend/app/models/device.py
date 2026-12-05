@@ -1,4 +1,4 @@
-﻿
+
 import enum
 from datetime import datetime, timezone
 
@@ -74,6 +74,14 @@ class Device(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc)
+    )
+
+    # Jeton du téléphone du porteur (envoi des positions GPS).
+    # Incrémenter la version invalide tous les jetons émis auparavant.
+    phone_token_version: Mapped[int] = mapped_column(default=0, server_default="0")
+    phone_token_issued_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        default=None
     )
 
     owner = relationship("User")

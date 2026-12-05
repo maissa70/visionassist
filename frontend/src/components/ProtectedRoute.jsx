@@ -6,7 +6,7 @@ import { useAuth } from "../hooks/useAuth";
 export default function ProtectedRoute({ roles }) {
   const { user, loading } = useAuth();
 
-  if (loading) return <p className="center">Chargement...</p>;
+  if (loading) return <div className="center" role="status"><span className="va-loader" aria-hidden="true" /><span className="va-sr-only">Chargement…</span></div>;
   if (!user) return <Navigate to="/login" replace />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/app" replace />;
 

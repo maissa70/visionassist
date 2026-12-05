@@ -1,20 +1,21 @@
 from datetime import datetime, timedelta, timezone
-from math import asin, cos, radians, sin, sqrt
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Response
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_user
-from app.core.security import verify_password
+from app.core.security import create_phone_token, verify_password
 from app.models.device import Device, DeviceStatus
 from app.models.tracking import DeviceEvent, DevicePosition, DeviceSafetyZone
 from app.models.user import User
 from app.schemas.device import (
     DeviceClaim, DeviceOut, DeviceProfile, DeviceTelemetry,
-    EventOut, PositionOut, SafetyZoneIn, SafetyZoneOut,
+    EventOut, PhoneTokenOut, PositionOut, SafetyZoneIn, SafetyZoneOut,
 )
+from app.services.live import hub
+from app.services.tracking import add_event, position_message, record_position
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 
@@ -24,17 +25,6 @@ def owned_device(device_id: int, db: Session, user: User) -> Device:
     if device is None:
         raise HTTPException(404, "Lunettes introuvables")
     return device
-
-
-def add_event(db, device_id, kind, message, severity="info"):
-    db.add(DeviceEvent(device_id=device_id, kind=kind, severity=severity, message=message))
-
-
-def distance_m(latitude, longitude, zone):
-    lat1, lat2 = radians(latitude), radians(zone.latitude)
-    dlat, dlon = lat2 - lat1, radians(zone.longitude - longitude)
-    value = sin(dlat / 2) ** 2 + cos(lat1) * cos(lat2) * sin(dlon / 2) ** 2
-    return 6371000 * 2 * asin(sqrt(min(1, value)))
 
 
 @router.get("", response_model=list[DeviceOut])
@@ -125,8 +115,32 @@ def delete_zone(device_id: int, db: Session = Depends(get_db), user: User = Depe
     return Response(status_code=204)
 
 
+@router.post("/{device_id}/phone-token", response_model=PhoneTokenOut, status_code=201)
+def issue_phone_token(device_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Génère le jeton à configurer sur le téléphone du porteur. Tout jeton précédent est révoqué."""
+    device = owned_device(device_id, db, user)
+    device.phone_token_version += 1
+    device.phone_token_issued_at = datetime.now(timezone.utc)
+    add_event(db, device.id, "phone_token", "Nouveau jeton généré pour le téléphone du porteur.")
+    db.commit()
+    db.refresh(device)
+    return PhoneTokenOut(token=create_phone_token(device.id, device.phone_token_version),
+                         issued_at=device.phone_token_issued_at)
+
+
+@router.delete("/{device_id}/phone-token", status_code=204)
+def revoke_phone_token(device_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    device = owned_device(device_id, db, user)
+    if device.phone_token_issued_at is not None:
+        device.phone_token_version += 1
+        device.phone_token_issued_at = None
+        add_event(db, device.id, "phone_token_revoked", "Jeton du téléphone du porteur révoqué.", "warning")
+        db.commit()
+    return Response(status_code=204)
+
+
 @router.post("/ingest/{serial_number}", status_code=204)
-def ingest(serial_number: str, payload: DeviceTelemetry,
+def ingest(serial_number: str, payload: DeviceTelemetry, background_tasks: BackgroundTasks,
            x_device_key: str = Header(min_length=8, max_length=72), db: Session = Depends(get_db)):
     """HTTP telemetry entry point for provisioned glasses, authenticated by their device key."""
     device = db.scalar(select(Device).where(Device.serial_number == serial_number).with_for_update())
@@ -157,15 +171,12 @@ def ingest(serial_number: str, payload: DeviceTelemetry,
             add_event(db, device.id, "low_battery", "Batterie faible : pensez à recharger les lunettes.", "warning")
         device.battery_level = payload.battery_level
 
+    position = None
     if payload.latitude is not None:
-        previous = db.scalar(select(DevicePosition).where(DevicePosition.device_id == device.id)
-                             .order_by(DevicePosition.recorded_at.desc(), DevicePosition.id.desc()).limit(1))
-        zone = db.get(DeviceSafetyZone, device.id)
-        if zone and distance_m(payload.latitude, payload.longitude, zone) > zone.radius_m:
-            if previous is None or distance_m(previous.latitude, previous.longitude, zone) <= zone.radius_m:
-                add_event(db, device.id, "zone_exit", "Position reçue en dehors de la zone « " + zone.name + " ».", "warning")
-        db.add(DevicePosition(device_id=device.id, latitude=payload.latitude,
-                              longitude=payload.longitude, accuracy_m=payload.accuracy_m, recorded_at=now))
+        position = record_position(db, device, payload.latitude, payload.longitude,
+                                   payload.accuracy_m, now, source="glasses")
     device.last_seen, device.status = now, payload.status
     db.commit()
+    if position is not None:
+        background_tasks.add_task(hub.broadcast, device.id, position_message(device.id, position))
     return Response(status_code=204)
